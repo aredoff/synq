@@ -1,36 +1,36 @@
 # synq
 
-Go пакет для работы с примитивами асинхронности и concurrent programming.
+Go package providing primitives for asynchronous and concurrent programming.
 
-## Установка
+## Installation
 
 ```bash
 go get github.com/aredoff/synq
 ```
 
-## Примитивы
+## Primitives
 
 ### Queue
 
-Thread-safe очередь с поддержкой приоритетов и graceful shutdown.
+Thread-safe priority queue with graceful shutdown support.
 
-**Основные возможности:**
-- Приоритетная очередь через интерфейс `Prioritized`
-- Блокирующие операции чтения с `Next()`
-- Graceful shutdown с `Drain()` и `Close()`
-- Context-aware операции
+**Key Features:**
+- Priority queue via `Prioritized` interface
+- Blocking read operations with `Next()`
+- Graceful shutdown with `Drain()` and `Close()`
+- Context-aware operations
 
 ```go
 ctx := context.Background()
 q := synq.NewQueue(ctx)
 
-// Добавление элементов
+// Add items
 q.Push("item1", "item2")
 
-// Блокирующее чтение
+// Blocking read
 item, ok := q.Next()
 if ok {
-    fmt.Println("Получен:", item)
+    fmt.Println("Received:", item)
 }
 
 // Graceful shutdown
@@ -40,46 +40,46 @@ q.Close()
 
 ### Map
 
-Generic thread-safe map с RWMutex для concurrent доступа.
+Generic thread-safe map with RWMutex for concurrent access.
 
-**Основные возможности:**
-- Generic типы для ключей и значений
-- Итерация с snapshot подходом
-- Atomic операции Load/Store/Delete
-- Копирование данных
+**Key Features:**
+- Generic types for keys and values
+- Iteration with snapshot approach
+- Atomic Load/Store/Delete operations
+- Data copying capabilities
 
 ```go
 m := synq.NewMap[string, int]()
 
-// Операции с данными
+// Data operations
 m.Store("key1", 42)
 value, ok := m.Load("key1")
 
-// Итерация
+// Iteration
 m.Iter(func(key string, value int) bool {
     fmt.Printf("%s: %d\n", key, value)
-    return true // продолжить
+    return true // continue
 })
 ```
 
 ### LinkedBuffer
 
-Linked list буфер с поддержкой io.Writer/io.Reader интерфейсов.
+Linked list buffer with io.Writer/io.Reader interface support.
 
-**Основные возможности:**
-- Автоматическое управление размером с drain стратегией  
-- Random access через `ReadAt()`
-- Stream операции через `Write()`/`NewReader()`
-- Thread-safe операции
+**Key Features:**
+- Automatic size management with drain strategy
+- Random access via `ReadAt()`
+- Stream operations via `Write()`/`NewReader()`
+- Thread-safe operations
 
 ```go
 buf := synq.NewLinkedBuffer(1024)
 
-// Запись данных
+// Write data
 buf.Write([]byte("hello"))
 buf.Append([]byte(" world"))
 
-// Чтение
+// Read data
 reader := buf.NewReader()
 data, _ := io.ReadAll(reader)
 fmt.Println(string(data)) // "hello world"
@@ -87,12 +87,12 @@ fmt.Println(string(data)) // "hello world"
 
 ### TTLCache
 
-Generic кэш с автоматическим истечением времени жизни записей.
+Generic cache with automatic expiration of entries.
 
-**Основные возможности:**
-- Настраиваемое время жизни записей
-- Автоматическая очистка expired записей
-- Generic типы
+**Key Features:**
+- Configurable entry lifetime
+- Automatic cleanup of expired entries
+- Generic types
 - Background cleanup goroutine
 
 ```go
@@ -104,18 +104,18 @@ cache := synq.NewTTLCache[string, string](
 cache.Store("key", "value")
 value, ok := cache.Load("key")
 
-// Продление времени жизни
+// Extend lifetime
 cache.Renew("key")
 
-// Остановка background процесса
+// Stop background process
 cache.Stop()
 ```
 
-## Интерфейсы
+## Interfaces
 
 ### Prioritized
 
-Интерфейс для элементов с приоритетом в Queue:
+Interface for items that can be prioritized in Queue:
 
 ```go
 type Prioritized interface {
@@ -123,17 +123,17 @@ type Prioritized interface {
 }
 ```
 
-Элементы с меньшим значением приоритета обрабатываются первыми.
+Items with lower priority values are processed first.
 
-## Ошибки
+## Errors
 
-Пакет определяет следующие ошибки:
+The package defines the following errors:
 
-- `ErrQueueClosed` - операция с закрытой очередью
-- `ErrQueueDraining` - попытка добавления во время drain
-- `ErrNegativeOffset` - негативный offset при чтении буфера
-- `ErrPayloadTooLarge` - превышение размера буфера
+- `ErrQueueClosed` - operation on closed queue
+- `ErrQueueDraining` - attempt to add during drain
+- `ErrNegativeOffset` - negative offset when reading buffer
+- `ErrPayloadTooLarge` - buffer size exceeded
 
-## Лицензия
+## License
 
-MIT License. См. [LICENSE](LICENSE) файл.
+MIT License. See [LICENSE](LICENSE) file.
